@@ -125,6 +125,13 @@ input:focus,select:focus{border-color:var(--cy);box-shadow:0 0 0 3px #22d3ee33}
 @keyframes naik{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){#view>*,.box:has(.cw)::before{animation:none!important}}
 }
+@media screen{
+.cw canvas{animation:kedip 3.5s linear infinite}
+.cw::after{content:"";position:absolute;left:12%;right:12%;bottom:-8px;height:28px;border-radius:50%;background:radial-gradient(closest-side,#22d3ee99,#00ffb233,transparent);pointer-events:none;animation:nadi 2.4s ease-in-out infinite}
+@keyframes kedip{0%,91%,95%,100%{opacity:1}93%{opacity:.6}97%{opacity:.8}}
+@keyframes nadi{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.cw canvas,.cw::after{animation:none}}
+}
 </style>
 </head>
 <body>
@@ -273,17 +280,18 @@ const per=m=>bln.map(b=>sum(a.filter(x=>String(x.tgl).startsWith(b)&&x.masuk===m
 const diam=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pendar={id:'pendar',beforeDatasetDraw(c,x){c.ctx.save();c.ctx.shadowColor=['#00ffb2','#818cf8','#22d3ee'][x.index]||'#22d3ee';c.ctx.shadowBlur=16},afterDatasetDraw(c){c.ctx.restore()}};
 const gradasi=(a,b)=>c=>{const q=c.chart.chartArea;if(!q)return a;const g=c.chart.ctx.createLinearGradient(0,q.bottom,0,q.top);g.addColorStop(0,b);g.addColorStop(1,a);return g};
+const holo=w=>{const t=document.createElement('canvas');t.width=8;t.height=7;const g=t.getContext('2d');g.fillStyle=w+'38';g.fillRect(0,0,8,7);g.fillStyle=w+'d9';g.fillRect(0,0,8,2);return g.createPattern(t,'repeat')};
 const singkat=n=>n>=1e9?n/1e9+' M':n>=1e6?n/1e6+' jt':n>=1e3?n/1e3+' rb':n;
 const label=bln.map(b=>new Date(b+'-01T00:00').toLocaleDateString('id-ID',{month:'short',year:'2-digit'}));
 const legend={position:'bottom',labels:{usePointStyle:true,boxWidth:8,padding:16}};
-const bar=(l,m,w)=>({label:l,data:per(m),backgroundColor:w,borderRadius:8,maxBarThickness:28});
+const bar=(l,m,w)=>({label:l,data:per(m),backgroundColor:w,borderColor:m?'#7dffd8':'#b9c1ff',borderWidth:2,borderSkipped:false,borderRadius:6,maxBarThickness:40});
 const garis={color:'#7f9bb526'};
-charts.push(new Chart($('c1'),{type:'bar',plugins:[pendar],data:{labels:label,datasets:[bar('Masuk',true,gradasi('#00ffb2','#00ffb21a')),bar('Keluar',false,gradasi('#818cf8','#818cf81a')),{type:'line',label:'Laba',data:per(true).map((n,x)=>n-per(false)[x]),borderColor:'#22d3ee',pointBackgroundColor:'#eafcff',pointBorderColor:'#22d3ee',pointRadius:5,pointHoverRadius:8,borderWidth:3,tension:.35}]},
+charts.push(new Chart($('c1'),{type:'bar',plugins:[pendar],data:{labels:label,datasets:[bar('Masuk',true,holo('#00ffb2')),bar('Keluar',false,holo('#818cf8')),{type:'line',label:'Laba',data:per(true).map((n,x)=>n-per(false)[x]),borderColor:'#22d3ee',pointBackgroundColor:'#eafcff',pointBorderColor:'#22d3ee',pointRadius:5,pointHoverRadius:8,borderWidth:3,tension:.35}]},
 options:{maintainAspectRatio:false,animation:diam?false:{duration:1400,easing:'easeOutQuart',delay:c=>c.type==='data'?c.dataIndex*120+c.datasetIndex*180:0},plugins:{legend,tooltip:{callbacks:{label:c=>c.dataset.label+': '+rp(c.raw)}}},
 scales:{x:{grid:{display:false}},y:{beginAtZero:true,border:{display:false},grid:garis,ticks:{maxTicksLimit:5,callback:singkat}}}}}));
 const d={};a.filter(x=>x.masuk).forEach(x=>{const n=x.ket.startsWith('Sewa')?'Sewa lahan':x.ket;d[n]=(d[n]||0)+x.n});
 const tengah={id:'tengah',afterDraw(c){const{ctx,chartArea:q}=c;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#eafcff';ctx.font='700 17px Sora,sans-serif';ctx.fillText(rp(i),(q.left+q.right)/2,(q.top+q.bottom)/2);ctx.restore()}};
-if(i>0)charts.push(new Chart($('c2'),{type:'doughnut',plugins:[tengah,pendar],data:{labels:Object.keys(d),datasets:[{data:Object.values(d),backgroundColor:['#00d99a','#22d3ee','#818cf8','#f59e0b','#f472b6','#a3e635','#94a3b8'],borderWidth:0,spacing:3,hoverOffset:10}]},
+if(i>0)charts.push(new Chart($('c2'),{type:'doughnut',plugins:[tengah,pendar],data:{labels:Object.keys(d),datasets:[{data:Object.values(d),backgroundColor:['#00ffb2','#22d3ee','#818cf8','#f59e0b','#f472b6','#a3e635','#94a3b8'].map(holo),borderColor:['#7dffd8','#a5f3fc','#c7d2fe','#fcd34d','#f9a8d4','#d9f99d','#cbd5e1'],borderWidth:2,spacing:3,hoverOffset:10}]},
 options:{maintainAspectRatio:false,cutout:'76%',animation:diam?false:{animateRotate:true,animateScale:true,duration:1600,easing:'easeOutQuart'},plugins:{legend,tooltip:{callbacks:{label:c=>c.label+': '+rp(c.raw)}}}}}));
 else $('c2').parentNode.innerHTML='<p class="mut">Belum ada pendapatan. Tambahkan penjualan dulu.</p>'}
 function cocok(t){if(periode==='semua')return true;if(!t)return false;
