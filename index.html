@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>RongsokPro</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -95,6 +96,25 @@ body>*:not(#printModal){display:none!important}
 #printModal>div{max-height:none;overflow:visible;max-width:none;padding:0;display:block}
 .noprint{display:none!important}
 }
+/* futuristik */
+@media screen{
+:root{--neon:#00ffb2;--cy:#22d3ee}
+body{font-family:Sora,system-ui,sans-serif}
+[data-theme=dark]{--bg:#03060c;--card:#0a1120;--ink:#eafcff;--mut:#7f9bb5;--line:#22d3ee33;--em:#00a878}
+[data-theme=dark] body{background:linear-gradient(#22d3ee0d 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,#22d3ee0d 1px,transparent 1px) 0 0/34px 34px,radial-gradient(700px 420px at 100% 0,#00ffb226,transparent),radial-gradient(600px 500px at 0 100%,#6366f12e,transparent),var(--bg);background-attachment:fixed}
+h1{background:linear-gradient(90deg,var(--ink),var(--em),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme=dark] :is(.box,#view tr,.ov>div:not(#lbox),aside){background:linear-gradient(145deg,#101c33e6,#070d1ae6);box-shadow:inset 0 1px #ffffff14,0 0 24px #22d3ee14}
+.p,nav button.on,aside button.on{background:linear-gradient(120deg,var(--neon),var(--cy));color:#02140f;box-shadow:0 0 22px #00ffb266}
+.kpi b{font-variant-numeric:tabular-nums}
+.kpi .box:first-child,[data-theme=dark] .kpi .box:first-child{position:relative;overflow:hidden;background:linear-gradient(#071a20,#071224) padding-box,linear-gradient(120deg,var(--neon),var(--cy),#818cf8) border-box;border:1.5px solid transparent;box-shadow:0 0 36px #22d3ee40}
+.kpi .box:first-child b{font-family:Orbitron,Sora,sans-serif;color:var(--neon);text-shadow:0 0 18px #00ffb299}
+.kpi .box:first-child::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#22d3ee26 50%,transparent 60%);transform:translateX(-100%);animation:scan 1.6s ease .2s 1}
+[data-theme=dark] nav{background:#0a1120b3;border-color:#22d3ee55;box-shadow:0 0 28px #22d3ee33}
+[data-theme=dark] :is(input,select,textarea){background:#050b17}
+input:focus,select:focus{border-color:var(--cy);box-shadow:0 0 0 3px #22d3ee33}
+@keyframes scan{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+}
 </style>
 </head>
 <body>
@@ -182,7 +202,7 @@ const m=P.find(x=>x[0]===page);$('title').textContent=m[1];
 const btn=x=>`<button class="${x[0]===page?'on':''}" onclick="go('${x[0]}')"><i data-lucide="${x[2]}"></i>${x[1]}</button>`;
 $('side').innerHTML='<h2>RongsokPro</h2>'+P.map(btn).join('')+'<button onclick="install()"><i data-lucide="download"></i>Install Aplikasi</button><button onclick="logout()"><i data-lucide="log-out"></i>Keluar</button>';
 $('nav').innerHTML=[['dash','Dashboard','layout-dashboard'],['sampah','Sampah','recycle'],['dokumen','Dokumen','file-text'],['absensi','Absensi','scan-line']].map(btn).join('')+`<button onclick="$('side').classList.toggle('show')"><i data-lucide="menu"></i>Lainnya</button>`;
-charts.forEach(c=>c.destroy());charts=[];
+charts.forEach(c=>c.destroy());charts=[];if(window.Chart)Chart.defaults.color='#7f9bb5';
 const v=$('view');
 setTimeout(labeli);
 if(page==='dash')dash(v);else if(page==='lap')laporan(v);else if(page==='set')setting(v);
@@ -284,7 +304,7 @@ let prompt_;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt
 function install(){if(prompt_){prompt_.prompt();prompt_=null}else alert('Android: menu ⋮ Chrome, lalu "Tambahkan ke layar utama".\niPhone: tombol Bagikan, lalu "Add to Home Screen".')}
 if(location.protocol.startsWith('http')){const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'RongsokPro',short_name:'RongsokPro',start_url:location.href.split('#')[0],display:'standalone',background_color:'#0f172a',theme_color:'#047857',icons:[{src:LOGO,sizes:'any',type:'image/svg+xml'}]}));document.head.append(l)}
 function logout(){sessionStorage.removeItem('rp_in');login();show('login')}
-document.documentElement.dataset.theme=localStorage.getItem('rp_tema')||'light';
+document.documentElement.dataset.theme=localStorage.getItem('rp_tema')||'dark';
 $('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('rp_tema',t)};
 login();if(sessionStorage.getItem('rp_in'))hide('login');
 render();
