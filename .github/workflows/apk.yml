@@ -15,17 +15,17 @@ jobs:
         with: { gradle-version: "8.7" }
       - name: Simpan kunci tanda tangan
         uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: rongsokpro-keystore }
+        with: { path: ~/.android/debug.keystore, key: ntmmanager-keystore }
 
       - name: Susun proyek Android
         run: |
-          mkdir -p android/app/src/main/java/id/rongsokpro android/app/src/main/assets android/app/src/main/res/drawable
+          mkdir -p android/app/src/main/java/id/ntmmanager android/app/src/main/assets android/app/src/main/res/drawable
           cd android
 
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          rootProject.name = "RongsokPro"
+          rootProject.name = "NTM Manager"
           include ":app"
           EOF
 
@@ -34,10 +34,10 @@ jobs:
           cat > app/build.gradle <<'EOF'
           plugins { id "com.android.application" version "8.5.2" }
           android {
-            namespace "id.rongsokpro"
+            namespace "id.ntmmanager"
             compileSdk 34
             defaultConfig {
-              applicationId "id.rongsokpro"
+              applicationId "id.ntmmanager"
               minSdk 29
               targetSdk 34
               versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
@@ -51,7 +51,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-            <application android:label="RongsokPro" android:icon="@drawable/ikon"
+            <application android:label="NTM Manager" android:icon="@drawable/ikon"
               android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true"
                 android:configChanges="orientation|screenSize|uiMode|keyboardHidden"
@@ -74,8 +74,8 @@ jobs:
           </vector>
           EOF
 
-          cat > app/src/main/java/id/rongsokpro/MainActivity.java <<'EOF'
-          package id.rongsokpro;
+          cat > app/src/main/java/id/ntmmanager/MainActivity.java <<'EOF'
+          package id.ntmmanager;
 
           import android.app.Activity;
           import android.content.*;
@@ -137,7 +137,7 @@ jobs:
             class Jembatan {
               @JavascriptInterface public void print() {
                 runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE))
-                    .print("RongsokPro", web.createPrintDocumentAdapter("RongsokPro"), null));
+                    .print("NTM Manager", web.createPrintDocumentAdapter("NTM Manager"), null));
               }
               @JavascriptInterface public void save(String nama, String base64) {
                 String pesan;
@@ -170,9 +170,14 @@ jobs:
               "chart.js": "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js",
               "xlsx.js": "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
           }
+          headers = {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          }
           for nama, url in libs.items():
               assert url in s, "Tidak ditemukan di index.html: " + url
-              urllib.request.urlretrieve(url, a + nama)
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req) as resp, open(a + nama, "wb") as f:
+                  f.write(resp.read())
               s = s.replace(url, nama)
           jembatan = """<script>
           window.print=()=>Android.print();
@@ -192,5 +197,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RongsokPro-APK
+          name: NTM-Manager-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
