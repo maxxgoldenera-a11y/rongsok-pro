@@ -57,6 +57,37 @@ main{margin:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(84px + env
 nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:30}
 nav button{flex-direction:column;gap:2px;border:0;font-size:11px;padding:6px 0;min-height:60px}
 }
+/* tampilan modern */
+body{background:radial-gradient(900px 420px at 100% -10%,#10b98126,transparent),var(--bg);background-attachment:fixed}
+[data-theme=dark]{--bg:#070d18;--card:#111b2e;--line:#22304a;color-scheme:dark}
+button,input,select,textarea{border-radius:14px;min-height:46px}
+button:active{transform:scale(.97)}
+.p{background:linear-gradient(135deg,#059669,#047857);border:0}
+h1{font-size:26px;letter-spacing:-.02em}
+.box,.tw{border-radius:20px}
+.kpi b{font-size:21px;letter-spacing:-.02em}
+.kpi .box:first-child{grid-column:1/-1;border:0;padding:22px;color:#fff;background:linear-gradient(135deg,#064e3b,#059669)}
+.kpi .box:first-child small{color:#d1fae5}
+.kpi .box:first-child b{font-size:clamp(28px,8vw,40px)}
+aside h2{margin:4px 12px 16px}
+nav button.on{color:#fff;background:var(--em)}
+@media(max-width:800px){
+aside{bottom:0;padding-bottom:110px}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+nav{inset:auto 12px calc(10px + env(safe-area-inset-bottom));padding:6px;gap:4px;border:1px solid var(--line);border-radius:26px;background:color-mix(in srgb,var(--card) 75%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px #02061740}
+nav button{background:none;min-height:54px;border-radius:20px}
+.ov:not(#login):not(#printModal){align-items:flex-end;padding:0}
+#fm>div{max-width:none;border-radius:28px 28px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+#view .tw{background:none;border:0;border-radius:0}
+#view table,#view tbody,#view tr,#view td{display:block;width:100%;white-space:normal}
+#view tr:first-child{display:none}
+#view tr{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;margin-bottom:10px}
+#view td{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border:0;padding:6px 0;text-align:right;overflow-wrap:anywhere}
+#view td[data-label]::before{content:attr(data-label);color:var(--mut);text-align:left}
+#view td[data-label=Aksi]{justify-content:flex-start;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+#view td[data-label=Aksi]::before{display:none}
+#view td select{width:auto}
+}
 @media print{
 body{background:#fff}
 body>*:not(#printModal){display:none!important}
@@ -145,6 +176,7 @@ const card=(l,v)=>`<div class="box"><small>${l}</small><b>${v}</b></div>`;
 /* TAMPILAN */
 let page='dash',charts=[],periode='semua',acuan=iso();
 function go(p){page=p;$('side').classList.remove('show');render();scrollTo(0,0)}
+function labeli(){document.querySelectorAll('#view table').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);[...t.rows].slice(1).forEach(r=>{if(r.cells.length===h.length)[...r.cells].forEach((c,i)=>c.dataset.label=h[i])})})}
 function render(){
 const m=P.find(x=>x[0]===page);$('title').textContent=m[1];
 const btn=x=>`<button class="${x[0]===page?'on':''}" onclick="go('${x[0]}')"><i data-lucide="${x[2]}"></i>${x[1]}</button>`;
@@ -152,6 +184,7 @@ $('side').innerHTML='<h2>RongsokPro</h2>'+P.map(btn).join('')+'<button onclick="
 $('nav').innerHTML=[['dash','Dashboard','layout-dashboard'],['sampah','Sampah','recycle'],['dokumen','Dokumen','file-text'],['absensi','Absensi','scan-line']].map(btn).join('')+`<button onclick="$('side').classList.toggle('show')"><i data-lucide="menu"></i>Lainnya</button>`;
 charts.forEach(c=>c.destroy());charts=[];
 const v=$('view');
+setTimeout(labeli);
 if(page==='dash')dash(v);else if(page==='lap')laporan(v);else if(page==='set')setting(v);
 else{v.innerHTML=(page==='absensi'?'<div class="box"><label>Scan barcode / QR, lalu Enter<input id="scan" autocomplete="off"></label></div>':'')+m[3].split(',').map(table).join('');
 if($('scan')){$('scan').focus();$('scan').onkeydown=e=>{const n=e.target.value.trim();if(e.key!=='Enter'||!n)return;
