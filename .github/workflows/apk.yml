@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    paths: [index.html, .github/workflows/apk.yml]
+    paths: [index.html, catalog.js, operations.js, operations.css, .github/workflows/apk.yml]
   workflow_dispatch:
 
 jobs:
@@ -179,7 +179,10 @@ jobs:
         run: |
           cat > pasang.py <<'EOF'
           import urllib.request
+          import shutil
           a = "android/app/src/main/assets/"
+          for name in ("catalog.js", "operations.js", "operations.css"):
+              shutil.copy2(name, a + name)
           s = open("index.html", encoding="utf-8").read()
           libs = {
               "lucide.js": "https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js",
@@ -218,3 +221,4 @@ jobs:
         with:
           name: NTM-Manager-Release-APK
           path: android/app/build/outputs/apk/release/app-release.apk
+
