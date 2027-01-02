@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    paths: [index.html, catalog.js, operations.js, operations.css, .github/workflows/apk.yml]
+    paths: [index.html, catalog.js, operations.js, operations.css, interface.js, interface.css, .github/workflows/apk.yml]
   workflow_dispatch:
 
 jobs:
@@ -181,7 +181,7 @@ jobs:
           import urllib.request
           import shutil
           a = "android/app/src/main/assets/"
-          for name in ("catalog.js", "operations.js", "operations.css"):
+          for name in ("catalog.js", "operations.js", "operations.css", "interface.js", "interface.css"):
               shutil.copy2(name, a + name)
           s = open("index.html", encoding="utf-8").read()
           libs = {
