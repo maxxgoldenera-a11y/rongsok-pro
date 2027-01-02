@@ -60,6 +60,8 @@
     opPayments:[['Tanggal',r=>r.tgl],['Transaksi',r=>ledger(r.ref)?.jenis||'—'],['Mitra',r=>personName(ledger(r.ref)?.mitra)],['Nominal',r=>rp(r.nominal)],['Metode',r=>r.metode]]
   };
   const filters = {opCatalog:categoryNames,opStock:categoryNames,opPeople:peopleTypes,opLedger:types};
+  const pageIndex = {};
+  const pageSize = 20;
   const originalTable = table;
   table = function(k){
     if(!titleMap[k])return originalTable(k);
@@ -75,10 +77,14 @@
     const k=section.dataset.section, q=section.querySelector('[data-search]').value.toLowerCase(), f=section.querySelector('[data-filter]')?.value||'';
     const data=rowsFor(k).filter(r=>(!f||[r.kategori,r.jenis].includes(f))&&columns[k].some(([,fn])=>String(fn(r)??'').toLowerCase().includes(q)));
     if(k==='opStock') data.sort((a,b)=>a.nama.localeCompare(b.nama,'id'));
+    const pages=Math.max(1,Math.ceil(data.length/pageSize));
+    const current=pageIndex[k]=Math.min(pages,Math.max(1,pageIndex[k]||1));
+    const visible=data.slice((current-1)*pageSize,current*pageSize);
     const actions = r => k==='opStock'?button('stock','Catat stok',k,r.id):
       k==='opLedger'?((cashSign(r.jenis)&&total(r)>paid(r.id))?button('pay','Bayar',k,r.id,'p'):'')+button('edit','Ubah',k,r.id)+button('delete','Hapus',k,r.id,'del'):
       button('edit','Ubah',k,r.id)+button('delete','Hapus',k,r.id,'del');
-    section.querySelector('[data-results]').innerHTML=`<p class="op-note">${data.length} data</p><div class="tw"><table><thead><tr>${columns[k].map(([l])=>`<th>${l}</th>`).join('')}<th>Aksi</th></tr></thead><tbody>${data.map(r=>`<tr>${columns[k].map(([,fn])=>`<td>${esc(fn(r))}</td>`).join('')}<td>${actions(r)}</td></tr>`).join('')||`<tr><td colspan="${columns[k].length+1}">Belum ada data yang cocok.</td></tr>`}</tbody></table></div>`;
+    section.querySelector('[data-results]').innerHTML=`<div class="table-caption"><span>${data.length?((current-1)*pageSize+1)+'–'+Math.min(current*pageSize,data.length):'0'} dari ${data.length} data</span></div><div class="tw"><table><thead><tr>${columns[k].map(([l])=>`<th>${l}</th>`).join('')}<th>Aksi</th></tr></thead><tbody>${visible.map(r=>`<tr>${columns[k].map(([,fn])=>`<td>${esc(fn(r))}</td>`).join('')}<td>${actions(r)}</td></tr>`).join('')||`<tr><td colspan="${columns[k].length+1}">Belum ada data yang cocok.</td></tr>`}</tbody></table></div>
+      ${pages>1?`<div class="table-pages"><button data-op="prev" data-k="${k}" ${current===1?'disabled':''}>Sebelumnya</button><span>Halaman ${current} dari ${pages}</span><button data-op="next" data-k="${k}" ${current===pages?'disabled':''}>Berikutnya</button></div>`:''}`;
     labeli();
   }
   const originalRender = render;
@@ -207,6 +213,10 @@
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-op]');if(!b)return;
     const {op,k,id:i}=b.dataset;
+    if(op==='prev'||op==='next'){
+      pageIndex[k]=(pageIndex[k]||1)+(op==='next'?1:-1);
+      return draw(b.closest('[data-section]'));
+    }
     if(op==='close')return close();
     if(op==='new')return open(k);
     if(op==='edit')return open(k,i);
@@ -221,8 +231,8 @@
       if(confirm('Hapus data ini?')){db[k]=db[k].filter(x=>!same(x.id,i));save();render()}
     }
   });
-  document.addEventListener('input',e=>{if(e.target.matches('[data-search]'))draw(e.target.closest('[data-section]'))});
-  document.addEventListener('change',e=>{if(e.target.matches('[data-filter]'))draw(e.target.closest('[data-section]'))});
+  document.addEventListener('input',e=>{if(e.target.matches('[data-search]')){const s=e.target.closest('[data-section]');pageIndex[s.dataset.section]=1;draw(s)}});
+  document.addEventListener('change',e=>{if(e.target.matches('[data-filter]')){const s=e.target.closest('[data-section]');pageIndex[s.dataset.section]=1;draw(s)}});
   modal.addEventListener('click',e=>{if(e.target===modal)close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   /* Sertakan modul baru pada buku kerja dan pemulihan cadangan. */

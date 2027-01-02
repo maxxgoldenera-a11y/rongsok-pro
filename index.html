@@ -336,7 +336,7 @@ let prompt_;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt
 function install(){if(prompt_){prompt_.prompt();prompt_=null}else alert('Android: menu ⋮ Chrome, lalu "Tambahkan ke layar utama".\niPhone: tombol Bagikan, lalu "Add to Home Screen".')}
 if(location.protocol.startsWith('http')){const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'RongsokPro',short_name:'RongsokPro',start_url:location.href.split('#')[0],display:'standalone',background_color:'#0f172a',theme_color:'#047857',icons:[{src:LOGO,sizes:'any',type:'image/svg+xml'}]}));document.head.append(l)}
 function logout(){sessionStorage.removeItem('rp_in');login();show('login')}
-document.documentElement.dataset.theme=localStorage.getItem('rp_tema')||'dark';
+document.documentElement.dataset.theme=localStorage.getItem('rp_tema')||'light';
 $('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('rp_tema',t);render()};
 login();if(sessionStorage.getItem('rp_in'))hide('login');
 render();
@@ -344,6 +344,8 @@ render();
 <link rel="stylesheet" href="operations.css">
 <script src="catalog.js"></script>
 <script src="operations.js"></script>
+<link rel="stylesheet" href="interface.css">
+<script src="interface.js"></script>
 </body>
 </html>
 
